@@ -112,6 +112,12 @@
     <string name="login_username_label">E-mail</string>
     <string name="login_password_label">Password</string>
     <string name="forgot_password_btn">Password dimenticata?</string>
+    <string name="settings_account_btn">Impostazioni account</string>
+    <string name="account_settings_title">Impostazioni account</string>
+    <string name="account_change_email">Modifica e-mail</string>
+    <string name="account_reset_password">Reimposta password</string>
+    <string name="account_delete_account">Elimina account</string>
+    <string name="account_change_avatar">Cambia avatar</string>
     <string name="forgot_password_dialog_title">Reimposta password</string>
     <string name="forgot_password_dialog_message">Inserisci il tuo indirizzo email per ricevere un link di reset.</string>
     <string name="action_send">Invia</string>

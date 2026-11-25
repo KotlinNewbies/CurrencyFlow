@@ -123,6 +123,12 @@
     <string name="login_username_label">E-mail</string>
     <string name="login_password_label">Password</string>
     <string name="forgot_password_btn">Forgot password?</string>
+    <string name="settings_account_btn">Account Settings</string>
+    <string name="account_settings_title">Account Settings</string>
+    <string name="account_change_email">Change Email</string>
+    <string name="account_reset_password">Reset Password</string>
+    <string name="account_delete_account">Delete Account</string>
+    <string name="account_change_avatar">Change Avatar</string>
     <string name="forgot_password_dialog_title">Reset Password</string>
     <string name="forgot_password_dialog_message">Enter your email address to receive a password reset link.</string>
     <string name="action_send">Send</string>

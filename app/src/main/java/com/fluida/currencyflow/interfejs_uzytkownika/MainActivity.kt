@@ -46,6 +46,7 @@ import com.fluida.currencyflow.interfejs_uzytkownika.theme.CurrencyFlowTheme
 import com.fluida.currencyflow.ui.screens.GlownyEkran
 import com.fluida.currencyflow.ui.screens.UlubioneWaluty
 import com.fluida.currencyflow.ui.screens.SettingsScreen
+import com.fluida.currencyflow.ui.screens.AccountSettingsScreen
 import com.fluida.currencyflow.ui.screens.LoginScreen
 import com.fluida.currencyflow.ui.screens.RegisterScreen
 import com.fluida.currencyflow.ui.screens.CurrencyChartScreen
@@ -153,6 +154,13 @@ class MainActivity : ComponentActivity() {
                             composable(Nawigacja.Ustawenia.route) {
                                 val settingsViewModel: SettingsViewModel = hiltViewModel()
                                 SettingsScreen(
+                                    navController = navController,
+                                    viewModel = settingsViewModel
+                                )
+                            }
+                            composable(Nawigacja.UstawieniaKonta.route) {
+                                val settingsViewModel: SettingsViewModel = hiltViewModel()
+                                AccountSettingsScreen(
                                     navController = navController,
                                     viewModel = settingsViewModel
                                 )

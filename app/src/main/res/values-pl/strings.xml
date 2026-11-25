@@ -113,6 +113,12 @@
     <string name="login_username_label">E-mail</string>
     <string name="login_password_label">Hasło</string>
     <string name="forgot_password_btn">Nie pamiętasz hasła?</string>
+    <string name="settings_account_btn">Ustawienia konta</string>
+    <string name="account_settings_title">Ustawienia konta</string>
+    <string name="account_change_email">Zmień e-mail</string>
+    <string name="account_reset_password">Resetuj hasło</string>
+    <string name="account_delete_account">Usuń konto</string>
+    <string name="account_change_avatar">Zmień awatar</string>
     <string name="forgot_password_dialog_title">Reset hasła</string>
     <string name="forgot_password_dialog_message">Wprowadź swój adres e-mail, aby otrzymać link do resetu hasła.</string>
     <string name="action_send">Wyślij</string>

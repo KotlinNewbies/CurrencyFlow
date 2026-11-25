@@ -112,6 +112,12 @@
     <string name="login_username_label">Correo electrónico</string>
     <string name="login_password_label">Contraseña</string>
     <string name="forgot_password_btn">¿Olvidaste tu contraseña?</string>
+    <string name="settings_account_btn">Configuración de la cuenta</string>
+    <string name="account_settings_title">Configuración de la cuenta</string>
+    <string name="account_change_email">Cambiar correo electrónico</string>
+    <string name="account_reset_password">Restablecer contraseña</string>
+    <string name="account_delete_account">Eliminar cuenta</string>
+    <string name="account_change_avatar">Cambiar avatar</string>
     <string name="forgot_password_dialog_title">Restablecer contraseña</string>
     <string name="forgot_password_dialog_message">Ingrese su dirección de correo electrónico para recibir un enlace de restablecimiento de contraseña.</string>
     <string name="action_send">Enviar</string>

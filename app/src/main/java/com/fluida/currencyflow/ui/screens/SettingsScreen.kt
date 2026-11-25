@@ -97,7 +97,6 @@ fun SettingsScreen(
     val decimalPlaces by viewModel.decimalPlaces.collectAsState()
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showDecimalPlacesDialog by remember { mutableStateOf(false) }
-    var showLogoutDialog by remember { mutableStateOf(false) }
     var showPremiumDialog by remember { mutableStateOf(false) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -108,7 +107,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
 
     // 1. Sprawdzamy czy jakikolwiek dialog jest otwarty
-    val isAnyDialogOpen = showLanguageDialog || showDecimalPlacesDialog || showLogoutDialog || showPremiumDialog
+    val isAnyDialogOpen = showLanguageDialog || showDecimalPlacesDialog || showPremiumDialog
 
     // 2. Animowany promień rozmycia (np. 12.dp podczas wyświetlania dialogu)
     val blurRadius by animateDpAsState(
@@ -233,12 +232,11 @@ fun SettingsScreen(
             if (isLoggedIn) {
                 item {
                     SettingItem(
-                        title = UiText.StringResource(R.string.logout_btn).asString(),
+                        title = UiText.StringResource(R.string.settings_account_btn).asString(),
                         currentValue = "",
                         onClick = {
-                            showLogoutDialog = true
-                        },
-                        titleColor = MaterialTheme.colorScheme.error
+                            navController.navigate(Nawigacja.UstawieniaKonta.route)
+                        }
                     )
                 }
             }
@@ -305,12 +303,7 @@ fun SettingsScreen(
         )
     }
 
-    if (showLogoutDialog) {
-        LogoutConfirmDialog(
-            onConfirm = { viewModel.logout() },
-            onDismiss = { showLogoutDialog = false }
-        )
-    }
+    // LogoutConfirmDialog moved to AccountSettingsScreen
 
     if (showPremiumDialog) {
         PremiumPlansDialog(

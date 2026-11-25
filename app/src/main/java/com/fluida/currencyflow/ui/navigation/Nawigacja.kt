@@ -4,6 +4,7 @@ enum class Nawigacja(val route: String) {
     Dom("dom"),
     UlubioneWaluty("ulubione"),
     Ustawenia("ustawienia"),
+    UstawieniaKonta("ustawienia_konta"),
     Login("login"),
     Register("register"),
     Historia("historia/{from}/{to}");
