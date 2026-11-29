@@ -11,6 +11,7 @@ import com.fluida.currencyflow.data.TutorialManager
 import com.fluida.currencyflow.data.AuthManager
 import com.fluida.currencyflow.data.PremiumManager
 import com.fluida.currencyflow.data.SyncManager
+import com.fluida.currencyflow.data.repository.AuthRepository
 import com.fluida.currencyflow.data.repository.UserDataRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,8 @@ class SettingsViewModel @Inject constructor(
     private val settingsManager: SettingsManager,
     private val authManager: AuthManager,
     private val premiumManager: PremiumManager,
-    private val syncManager: SyncManager
+    private val syncManager: SyncManager,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _userId = MutableStateFlow<String?>(null)
@@ -98,5 +100,66 @@ class SettingsViewModel @Inject constructor(
     fun logout() {
         authManager.clearAuthData()
         premiumManager.setAdsEnabled(true)
+    }
+
+    fun changeEmail(newEmail: String, password: String, onResult: (Boolean, String) -> Unit) {
+        val apiKey = authManager.apiKey.value
+        if (apiKey.isNullOrEmpty()) {
+            onResult(false, "Brak klucza API")
+            return
+        }
+        viewModelScope.launch {
+            val result = authRepository.changeEmail(apiKey, newEmail, password)
+            result.fold(
+                onSuccess = { response ->
+                    onResult(response.rcSuccess, response.message)
+                },
+                onFailure = { error ->
+                    onResult(false, error.localizedMessage ?: "Wystąpił błąd")
+                }
+            )
+        }
+    }
+
+    fun changePassword(oldPass: String, newPass: String, onResult: (Boolean, String) -> Unit) {
+        val apiKey = authManager.apiKey.value
+        if (apiKey.isNullOrEmpty()) {
+            onResult(false, "Brak klucza API")
+            return
+        }
+        viewModelScope.launch {
+            val result = authRepository.changePassword(apiKey, oldPass, newPass)
+            result.fold(
+                onSuccess = { response ->
+                    onResult(response.rcSuccess, response.message)
+                },
+                onFailure = { error ->
+                    onResult(false, error.localizedMessage ?: "Wystąpił błąd")
+                }
+            )
+        }
+    }
+
+    fun deleteAccount(password: String, onResult: (Boolean, String) -> Unit) {
+        val apiKey = authManager.apiKey.value
+        if (apiKey.isNullOrEmpty()) {
+            onResult(false, "Brak klucza API")
+            return
+        }
+        viewModelScope.launch {
+            val result = authRepository.deleteAccount(apiKey, password)
+            result.fold(
+                onSuccess = { response ->
+                    if (response.rcSuccess) {
+                        authManager.clearAuthData()
+                        premiumManager.setAdsEnabled(true)
+                    }
+                    onResult(response.rcSuccess, response.message)
+                },
+                onFailure = { error ->
+                    onResult(false, error.localizedMessage ?: "Wystąpił błąd")
+                }
+            )
+        }
     }
 }

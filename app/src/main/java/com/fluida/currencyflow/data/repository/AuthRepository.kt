@@ -228,4 +228,93 @@ class AuthRepository @Inject constructor() {
             conn?.disconnect()
         }
     }
+
+    suspend fun changeEmail(apiKey: String, newEmail: String, password: String): Result<RegisterResponse> = withContext(Dispatchers.IO) {
+        val url = URL("$baseUrl?option=change_email")
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (url.openConnection() as HttpURLConnection).apply { configureDefaultHeaders() }
+            val body = json.encodeToString(mapOf(
+                "api_key" to apiKey,
+                "new_email" to newEmail,
+                "password" to password
+            ))
+            conn.outputStream.use { it.write(body.toByteArray()) }
+
+            if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                val responseBody = conn.inputStream.bufferedReader().use { it.readText() }
+                if (!responseBody.isJsonValid()) {
+                    return@withContext Result.failure(Exception("Serwer zwrócił odpowiedź w formacie HTML zamiast JSON."))
+                }
+                val response = json.decodeFromString<RegisterResponse>(responseBody)
+                Result.success(response)
+            } else {
+                Result.failure(Exception("HTTP error: ${conn.responseCode}"))
+            }
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "Change email failed", e)
+            Result.failure(e)
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    suspend fun changePassword(apiKey: String, oldPassword: String, newPassword: String): Result<RegisterResponse> = withContext(Dispatchers.IO) {
+        val url = URL("$baseUrl?option=change_password")
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (url.openConnection() as HttpURLConnection).apply { configureDefaultHeaders() }
+            val body = json.encodeToString(mapOf(
+                "api_key" to apiKey,
+                "old_password" to oldPassword,
+                "new_password" to newPassword
+            ))
+            conn.outputStream.use { it.write(body.toByteArray()) }
+
+            if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                val responseBody = conn.inputStream.bufferedReader().use { it.readText() }
+                if (!responseBody.isJsonValid()) {
+                    return@withContext Result.failure(Exception("Serwer zwrócił odpowiedź w formacie HTML zamiast JSON."))
+                }
+                val response = json.decodeFromString<RegisterResponse>(responseBody)
+                Result.success(response)
+            } else {
+                Result.failure(Exception("HTTP error: ${conn.responseCode}"))
+            }
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "Change password failed", e)
+            Result.failure(e)
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    suspend fun deleteAccount(apiKey: String, password: String): Result<RegisterResponse> = withContext(Dispatchers.IO) {
+        val url = URL("$baseUrl?option=delete_account")
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (url.openConnection() as HttpURLConnection).apply { configureDefaultHeaders() }
+            val body = json.encodeToString(mapOf(
+                "api_key" to apiKey,
+                "password" to password
+            ))
+            conn.outputStream.use { it.write(body.toByteArray()) }
+
+            if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                val responseBody = conn.inputStream.bufferedReader().use { it.readText() }
+                if (!responseBody.isJsonValid()) {
+                    return@withContext Result.failure(Exception("Serwer zwrócił odpowiedź w formacie HTML zamiast JSON."))
+                }
+                val response = json.decodeFromString<RegisterResponse>(responseBody)
+                Result.success(response)
+            } else {
+                Result.failure(Exception("HTTP error: ${conn.responseCode}"))
+            }
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "Delete account failed", e)
+            Result.failure(e)
+        } finally {
+            conn?.disconnect()
+        }
+    }
 }

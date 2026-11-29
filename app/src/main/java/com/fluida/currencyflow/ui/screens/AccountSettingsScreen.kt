@@ -2,18 +2,23 @@ package com.fluida.currencyflow.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +31,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -48,6 +54,9 @@ fun AccountSettingsScreen(
 ) {
     val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showEmailDialog by remember { mutableStateOf(false) }
+    var showPasswordDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -92,7 +101,7 @@ fun AccountSettingsScreen(
                     title = UiText.StringResource(R.string.account_change_email).asString(),
                     currentValue = "",
                     onClick = {
-                        Toast.makeText(context, "Feature coming soon", Toast.LENGTH_SHORT).show()
+                        showEmailDialog = true
                     }
                 )
             }
@@ -102,7 +111,7 @@ fun AccountSettingsScreen(
                     title = UiText.StringResource(R.string.account_reset_password).asString(),
                     currentValue = "",
                     onClick = {
-                        Toast.makeText(context, "Feature coming soon", Toast.LENGTH_SHORT).show()
+                        showPasswordDialog = true
                     }
                 )
             }
@@ -112,7 +121,7 @@ fun AccountSettingsScreen(
                     title = UiText.StringResource(R.string.account_change_avatar).asString(),
                     currentValue = "",
                     onClick = {
-                        Toast.makeText(context, "Feature coming soon", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Zmiana awatara wkrótce", Toast.LENGTH_SHORT).show()
                     }
                 )
             }
@@ -122,7 +131,7 @@ fun AccountSettingsScreen(
                     title = UiText.StringResource(R.string.account_delete_account).asString(),
                     currentValue = "",
                     onClick = {
-                        Toast.makeText(context, "Feature coming soon", Toast.LENGTH_SHORT).show()
+                        showDeleteDialog = true
                     },
                     titleColor = MaterialTheme.colorScheme.error
                 )
@@ -150,6 +159,181 @@ fun AccountSettingsScreen(
                 navController.popBackStack(Nawigacja.Dom.route, inclusive = false)
             },
             onDismiss = { showLogoutDialog = false }
+        )
+    }
+
+    // Dialog zmiany e-maila
+    if (showEmailDialog) {
+        var newEmail by remember { mutableStateOf("") }
+        var password by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { showEmailDialog = false },
+            title = { Text(UiText.StringResource(R.string.account_change_email).asString()) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newEmail,
+                        onValueChange = { newEmail = it },
+                        label = { Text("Nowy e-mail") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("Aktualne hasło") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (newEmail.isNotBlank() && password.isNotBlank()) {
+                            viewModel.changeEmail(newEmail, password) { success, message ->
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                if (success) {
+                                    showEmailDialog = false
+                                }
+                            }
+                        } else {
+                            Toast.makeText(context, "Wypełnij wszystkie pola", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text("Zapisz")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEmailDialog = false }) {
+                    Text("Anuluj")
+                }
+            }
+        )
+    }
+
+    // Dialog zmiany hasła
+    if (showPasswordDialog) {
+        var oldPassword by remember { mutableStateOf("") }
+        var newPassword by remember { mutableStateOf("") }
+        var confirmPassword by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { showPasswordDialog = false },
+            title = { Text(UiText.StringResource(R.string.account_reset_password).asString()) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = oldPassword,
+                        onValueChange = { oldPassword = it },
+                        label = { Text("Stare hasło") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = newPassword,
+                        onValueChange = { newPassword = it },
+                        label = { Text("Nowe hasło (min. 6 znaków)") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text("Potwierdź nowe hasło") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        when {
+                            oldPassword.isBlank() || newPassword.isBlank() -> {
+                                Toast.makeText(context, "Wypełnij wszystkie pola", Toast.LENGTH_SHORT).show()
+                            }
+                            newPassword.length < 6 -> {
+                                Toast.makeText(context, "Nowe hasło musi mieć min. 6 znaków", Toast.LENGTH_SHORT).show()
+                            }
+                            newPassword != confirmPassword -> {
+                                Toast.makeText(context, "Nowe hasła nie zgadzają się", Toast.LENGTH_SHORT).show()
+                            }
+                            else -> {
+                                viewModel.changePassword(oldPassword, newPassword) { success, message ->
+                                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                    if (success) {
+                                        showPasswordDialog = false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("Zmień")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPasswordDialog = false }) {
+                    Text("Anuluj")
+                }
+            }
+        )
+    }
+
+    // Dialog usunięcia konta
+    if (showDeleteDialog) {
+        var password by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(UiText.StringResource(R.string.account_delete_account).asString(), color = MaterialTheme.colorScheme.error) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć. Wpisz swoje hasło, aby potwierdzić:")
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("Hasło") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (password.isNotBlank()) {
+                            viewModel.deleteAccount(password) { success, message ->
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                if (success) {
+                                    showDeleteDialog = false
+                                    navController.popBackStack(Nawigacja.Dom.route, inclusive = false)
+                                }
+                            }
+                        } else {
+                            Toast.makeText(context, "Wpisz hasło", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("Usuń konto")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Anuluj")
+                }
+            }
         )
     }
 }
